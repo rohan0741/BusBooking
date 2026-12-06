@@ -5,6 +5,17 @@ const resultsTitle = document.querySelector("#results-title");
 const resultsCount = document.querySelector("#results-count");
 const attribution = document.querySelector("#attribution");
 const searchButton = document.querySelector("#search-button");
+const resultsTools = document.querySelector("#results-tools");
+const sortOptions = document.querySelector("#sort-options");
+const typeFilter = document.querySelector("#type-filter");
+const typeFilterWrap = document.querySelector("#type-filter-wrap");
+const departureFilter = document.querySelector("#departure-filter");
+const fareFilter = document.querySelector("#fare-filter");
+const fareFilterWrap = document.querySelector("#fare-filter-wrap");
+const recentSearches = document.querySelector("#recent-searches");
+const recentSearchList = document.querySelector("#recent-search-list");
+const recentSearchStorageKey = "busbooking.recentSearches";
+let allOptions = [];
 const fromInput = form.elements.from;
 const toInput = form.elements.to;
 const dateInput = form.elements.date;
@@ -15,8 +26,25 @@ const tomorrow = new Date();
 tomorrow.setDate(tomorrow.getDate() + 1);
 dateInput.min = formatDate(new Date());
 dateInput.value = formatDate(tomorrow);
+updateDateShortcutState();
 
 form.addEventListener("submit", searchBuses);
+dateInput.addEventListener("change", updateDateShortcutState);
+document.querySelectorAll(".date-shortcut").forEach((button) => {
+  button.addEventListener("click", () => {
+    const date = new Date();
+    date.setDate(date.getDate() + Number(button.dataset.dateOffset));
+    dateInput.value = formatDate(date);
+    updateDateShortcutState();
+  });
+});
+sortOptions.addEventListener("change", renderFilteredOptions);
+typeFilter.addEventListener("change", renderFilteredOptions);
+departureFilter.addEventListener("change", renderFilteredOptions);
+fareFilter.addEventListener("input", renderFilteredOptions);
+document.querySelector("#clear-filters").addEventListener("click", resetFilters);
+renderRecentSearches();
+
 document.querySelector("#swap-button").addEventListener("click", () => {
   const origin = fromInput.value;
   const originId = fromInput.dataset.placeId;
@@ -42,6 +70,15 @@ async function searchBuses(event) {
     date: dateInput.value,
     passengers: form.elements.passengers.value
   });
+  const search = {
+    from: fromInput.value.trim(),
+    fromId: fromInput.dataset.placeId || "",
+    to: toInput.value.trim(),
+    toId: toInput.dataset.placeId || "",
+    date: dateInput.value,
+    passengers: form.elements.passengers.value
+  };
+  results.append(...createLoadingCards());
 
   try {
     const response = await fetch(`/api/journeys/search?${query}`);
@@ -55,7 +92,9 @@ async function searchBuses(event) {
     }
 
     showBusOptions(payload);
+    saveRecentSearch(search);
   } catch (error) {
+    results.replaceChildren();
     setStatus(error.message || "Could not reach the travel search service. Please try again.", true);
   } finally {
     searchButton.disabled = false;
@@ -218,17 +257,21 @@ function showBusOptions(payload) {
     ? payload.modes.find((group) => group.mode === "bus")
     : null;
   const options = busGroup && Array.isArray(busGroup.options) ? busGroup.options : [];
+  allOptions = options;
+  results.replaceChildren();
 
   if (options.length === 0) {
     setStatus("No bus listings were returned for this route and date. Try another route or date.");
+    resultsTools.hidden = true;
   } else {
     setStatus(
       `${options.length} listing${options.length === 1 ? "" : "s"} found · ` +
       `${payload.data === "live" ? "searched now" : "stored result"} · ` +
       `data read ${formatTimestamp(payload.readAt)}`
     );
-    resultsCount.textContent = `${options.length} option${options.length === 1 ? "" : "s"}`;
-    options.forEach((option) => results.append(createJourneyCard(option)));
+    configureResultsTools(options);
+    resultsTools.hidden = false;
+    renderFilteredOptions();
   }
 
   showAttribution(payload.attribution);
@@ -306,8 +349,10 @@ function showAttribution(text) {
 }
 
 function clearResults() {
+  allOptions = [];
   results.replaceChildren();
   resultsCount.textContent = "";
+  resultsTools.hidden = true;
   attribution.replaceChildren();
   attribution.hidden = true;
 }
@@ -361,4 +406,176 @@ function formatDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function createLoadingCards() {
+  return Array.from({ length: 3 }, () => {
+    const card = element("div", "journey-card skeleton-card");
+    card.setAttribute("aria-hidden", "true");
+    card.append(element("span", "skeleton skeleton-title"));
+    card.append(element("span", "skeleton skeleton-line"));
+    card.append(element("span", "skeleton skeleton-line short"));
+    return card;
+  });
+}
+
+function configureResultsTools(options) {
+  const types = [...new Set(options
+    .map((option) => typeof option.subtitle === "string" ? option.subtitle.trim() : "")
+    .filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  typeFilter.replaceChildren(new Option("All bus types", "all"));
+  types.forEach((type) => typeFilter.add(new Option(type, type)));
+  typeFilterWrap.hidden = types.length === 0;
+
+  const fares = options.map((option) => option.price).filter(Number.isFinite);
+  fareFilterWrap.hidden = fares.length === 0;
+  fareFilter.value = "";
+  fareFilter.max = fares.length ? String(Math.ceil(Math.max(...fares))) : "";
+  typeFilter.value = "all";
+  departureFilter.value = "any";
+  sortOptions.value = "recommended";
+}
+
+function renderFilteredOptions() {
+  if (allOptions.length === 0) {
+    return;
+  }
+
+  const maxFare = fareFilter.value === "" ? null : Number(fareFilter.value);
+  const filtered = allOptions.filter((option) => {
+    if (typeFilter.value !== "all" && option.subtitle !== typeFilter.value) {
+      return false;
+    }
+    if (maxFare !== null && Number.isFinite(option.price) && option.price > maxFare) {
+      return false;
+    }
+    return matchesDeparture(option.depart, departureFilter.value);
+  });
+
+  const sorted = filtered.map((option, index) => ({ option, index }));
+  sorted.sort((a, b) => {
+    const difference = compareOptions(a.option, b.option, sortOptions.value);
+    return difference || a.index - b.index;
+  });
+
+  results.replaceChildren();
+  resultsCount.textContent = `Showing ${sorted.length} of ${allOptions.length} option${allOptions.length === 1 ? "" : "s"}`;
+  if (sorted.length === 0) {
+    results.append(element("div", "empty-results",
+      "No listings match these filters. Try clearing a filter to see more options."));
+    return;
+  }
+  sorted.forEach(({ option }) => results.append(createJourneyCard(option)));
+}
+
+function compareOptions(left, right, sortBy) {
+  if (sortBy === "recommended") {
+    return 0;
+  }
+
+  const getTime = (option) => {
+    const time = option.depart ? new Date(option.depart).getTime() : NaN;
+    return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
+  };
+  const getDuration = (option) => Number.isFinite(option.durationMin)
+    ? option.durationMin
+    : Number.POSITIVE_INFINITY;
+  const getPrice = (option) => Number.isFinite(option.price)
+    ? option.price
+    : Number.POSITIVE_INFINITY;
+
+  if (sortBy === "price") {
+    return getPrice(left) - getPrice(right);
+  }
+  if (sortBy === "departure") {
+    return getTime(left) - getTime(right);
+  }
+  return getDuration(left) - getDuration(right);
+}
+
+function matchesDeparture(value, period) {
+  if (period === "any") {
+    return true;
+  }
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) {
+    return false;
+  }
+  const hour = date.getHours();
+  if (period === "morning") {
+    return hour >= 5 && hour < 12;
+  }
+  if (period === "afternoon") {
+    return hour >= 12 && hour < 17;
+  }
+  if (period === "evening") {
+    return hour >= 17 && hour < 21;
+  }
+  return hour >= 21 || hour < 5;
+}
+
+function resetFilters() {
+  sortOptions.value = "recommended";
+  typeFilter.value = "all";
+  departureFilter.value = "any";
+  fareFilter.value = "";
+  renderFilteredOptions();
+}
+
+function renderRecentSearches() {
+  let saved = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(recentSearchStorageKey) || "[]");
+    if (Array.isArray(parsed)) {
+      saved = parsed.filter((search) => search && search.from && search.to && search.date);
+    }
+  } catch (error) {
+    console.warn("Recent searches could not be loaded from this browser.", error);
+  }
+
+  recentSearchList.replaceChildren();
+  recentSearches.hidden = saved.length === 0;
+  saved.forEach((search) => {
+    const button = element("button", "recent-search", `${search.from} → ${search.to}`);
+    button.type = "button";
+    button.append(element("span", "recent-search-date", formatShortDate(search.date)));
+    button.addEventListener("click", () => {
+      fromInput.value = search.from;
+      toInput.value = search.to;
+      dateInput.value = search.date;
+      form.elements.passengers.value = search.passengers || "1";
+      copyPlaceId(fromInput, search.fromId);
+      copyPlaceId(toInput, search.toId);
+      form.requestSubmit();
+    });
+    recentSearchList.append(button);
+  });
+}
+
+function saveRecentSearch(search) {
+  try {
+    const existing = JSON.parse(localStorage.getItem(recentSearchStorageKey) || "[]");
+    const saved = Array.isArray(existing) ? existing : [];
+    const remaining = saved.filter((item) =>
+      item.from !== search.from || item.to !== search.to || item.date !== search.date);
+    localStorage.setItem(recentSearchStorageKey, JSON.stringify([search, ...remaining].slice(0, 4)));
+    renderRecentSearches();
+  } catch (error) {
+    console.warn("Recent searches could not be saved in this browser.", error);
+  }
+}
+
+function formatShortDate(value) {
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+function updateDateShortcutState() {
+  document.querySelectorAll(".date-shortcut").forEach((button) => {
+    const date = new Date();
+    date.setDate(date.getDate() + Number(button.dataset.dateOffset));
+    button.setAttribute("aria-pressed", String(dateInput.value === formatDate(date)));
+  });
 }

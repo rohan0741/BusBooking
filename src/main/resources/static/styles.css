@@ -225,6 +225,94 @@ h1 {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
 }
 
+.date-shortcuts {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+
+.date-shortcuts-label {
+  color: #7a869b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.date-shortcut {
+  padding: 0;
+  border: 0;
+  color: #536b98;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.date-shortcut:hover,
+.date-shortcut:focus-visible {
+  color: #225de6;
+  text-decoration: underline;
+}
+
+.date-shortcut[aria-pressed="true"] {
+  color: #225de6;
+}
+
+.recent-searches {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.recent-searches[hidden] {
+  display: none;
+}
+
+.recent-searches-label {
+  padding-top: 8px;
+  color: #7a869b;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.recent-search-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recent-search {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid #e4eaf3;
+  border-radius: 9px;
+  color: #33425a;
+  background: rgba(255, 255, 255, .75);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.recent-search:hover,
+.recent-search:focus-visible {
+  border-color: #b8c9ef;
+  background: #fff;
+}
+
+.recent-search-date {
+  color: #8390a4;
+  font-size: 10px;
+  font-weight: 500;
+}
+
 .swap-button {
   width: 36px;
   height: 36px;
@@ -301,9 +389,118 @@ h2 {
   color: #b42318;
 }
 
+.results-tools {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #e6ebf4;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .8);
+}
+
+.results-tools[hidden],
+.filter-field[hidden] {
+  display: none;
+}
+
+.filter-field {
+  display: grid;
+  min-width: 150px;
+  gap: 6px;
+}
+
+.filter-field > span {
+  color: #738096;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.filter-field select,
+.filter-field input {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e3e8f0;
+  border-radius: 8px;
+  color: #25334a;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.filter-field select:focus,
+.filter-field input:focus {
+  border-color: #4a7df0;
+  outline: 3px solid rgba(37, 99, 235, .12);
+}
+
+.clear-filters {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  color: #536b98;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.clear-filters:hover {
+  color: #225de6;
+}
+
 .results-grid {
   display: grid;
   gap: 14px;
+}
+
+.empty-results {
+  padding: 24px;
+  border: 1px dashed #cfd8e6;
+  border-radius: 13px;
+  color: #68768d;
+  background: rgba(255, 255, 255, .65);
+  font-size: 14px;
+  text-align: center;
+}
+
+.skeleton-card {
+  min-height: 150px;
+  align-content: center;
+  gap: 14px;
+}
+
+.skeleton {
+  display: block;
+  height: 13px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #edf1f7 25%, #f7f9fc 45%, #edf1f7 65%);
+  background-size: 250% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-title {
+  width: 35%;
+  height: 18px;
+}
+
+.skeleton-line {
+  width: 65%;
+}
+
+.skeleton-line.short {
+  width: 45%;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -250% 0;
+  }
 }
 
 .journey-card {
@@ -474,6 +671,41 @@ footer {
     grid-template-columns: 1fr 38px 1fr;
   }
 
+  #from-field {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #swap-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #to-field {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  #date-field {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  #passenger-field {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  #date-shortcuts {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  #search-button {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
   .date-field {
     grid-column: 1 / 3;
   }
@@ -516,6 +748,10 @@ footer {
     grid-column: 1 / 3;
   }
 
+  .date-shortcuts {
+    gap: 8px;
+  }
+
   .passenger-field {
     grid-column: 3;
   }
@@ -528,6 +764,24 @@ footer {
     grid-template-columns: 1fr;
     gap: 18px;
     padding: 18px;
+  }
+
+  .results-tools {
+    align-items: stretch;
+  }
+
+  .filter-field {
+    min-width: calc(50% - 5px);
+    flex: 1;
+  }
+
+  .recent-searches {
+    display: grid;
+    gap: 7px;
+  }
+
+  .recent-searches-label {
+    padding-top: 0;
   }
 
   .card-side {

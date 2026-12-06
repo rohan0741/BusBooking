@@ -26,7 +26,7 @@
       </div>
 
       <form id="search-form" class="search-panel">
-        <div class="field place-field">
+        <div id="from-field" class="field place-field">
           <label for="from-input">From</label>
           <div class="autocomplete">
             <input id="from-input" name="from" type="text" placeholder="City or town" maxlength="80"
@@ -36,7 +36,7 @@
           </div>
         </div>
         <button id="swap-button" class="swap-button" type="button" aria-label="Swap origin and destination">↕</button>
-        <div class="field place-field">
+        <div id="to-field" class="field place-field">
           <label for="to-input">To</label>
           <div class="autocomplete">
             <input id="to-input" name="to" type="text" placeholder="Destination" maxlength="80"
@@ -45,11 +45,11 @@
             <div id="to-suggestions" class="place-suggestions" role="listbox" aria-label="Destination suggestions" hidden></div>
           </div>
         </div>
-        <label class="field date-field">
+        <label id="date-field" class="field date-field">
           <span>Travel date</span>
           <input name="date" type="date" required>
         </label>
-        <label class="field passenger-field">
+        <label id="passenger-field" class="field passenger-field">
           <span>Passengers</span>
           <select name="passengers">
             <option value="1">1 passenger</option>
@@ -67,7 +67,17 @@
           <span>Search buses</span>
           <span aria-hidden="true">→</span>
         </button>
+        <div id="date-shortcuts" class="date-shortcuts" aria-label="Quick select travel date">
+          <span class="date-shortcuts-label">Quick dates</span>
+          <button type="button" class="date-shortcut" data-date-offset="0" aria-pressed="false">Today</button>
+          <button type="button" class="date-shortcut" data-date-offset="1" aria-pressed="false">Tomorrow</button>
+          <button type="button" class="date-shortcut" data-date-offset="2" aria-pressed="false">In 2 days</button>
+        </div>
       </form>
+      <div id="recent-searches" class="recent-searches" hidden>
+        <span class="recent-searches-label">Recent searches</span>
+        <div id="recent-search-list" class="recent-search-list"></div>
+      </div>
     </section>
 
     <section class="results-section" aria-live="polite">
@@ -79,6 +89,36 @@
         <span id="results-count" class="results-count"></span>
       </div>
       <div id="status" class="status" role="status">Enter your route and travel date to compare available listings.</div>
+      <div id="results-tools" class="results-tools" hidden>
+        <label class="filter-field">
+          <span>Sort by</span>
+          <select id="sort-options" aria-label="Sort bus options">
+            <option value="recommended">Recommended</option>
+            <option value="price">Lowest fare</option>
+            <option value="departure">Earliest departure</option>
+            <option value="duration">Shortest journey</option>
+          </select>
+        </label>
+        <label id="type-filter-wrap" class="filter-field" hidden>
+          <span>Bus type</span>
+          <select id="type-filter" aria-label="Filter by bus type"></select>
+        </label>
+        <label class="filter-field">
+          <span>Departure</span>
+          <select id="departure-filter" aria-label="Filter by departure time">
+            <option value="any">Any time</option>
+            <option value="morning">Morning · 5 AM–12 PM</option>
+            <option value="afternoon">Afternoon · 12–5 PM</option>
+            <option value="evening">Evening · 5–9 PM</option>
+            <option value="night">Night · 9 PM–5 AM</option>
+          </select>
+        </label>
+        <label id="fare-filter-wrap" class="filter-field" hidden>
+          <span>Maximum fare (₹)</span>
+          <input id="fare-filter" type="number" min="0" step="100" placeholder="Any fare" inputmode="numeric">
+        </label>
+        <button id="clear-filters" class="clear-filters" type="button">Clear filters</button>
+      </div>
       <div id="results" class="results-grid"></div>
       <div id="attribution" class="attribution" hidden></div>
     </section>
