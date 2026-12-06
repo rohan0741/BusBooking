@@ -14,6 +14,7 @@ const fareFilter = document.querySelector("#fare-filter");
 const fareFilterWrap = document.querySelector("#fare-filter-wrap");
 const recentSearches = document.querySelector("#recent-searches");
 const recentSearchList = document.querySelector("#recent-search-list");
+const clearRecentSearches = document.querySelector("#clear-recent-searches");
 const offersGrid = document.querySelector("#offers-grid");
 const recentSearchStorageKey = "busbooking.recentSearches";
 const offerReviewWindowDays = 7;
@@ -69,6 +70,7 @@ typeFilter.addEventListener("change", renderFilteredOptions);
 departureFilter.addEventListener("change", renderFilteredOptions);
 fareFilter.addEventListener("input", renderFilteredOptions);
 document.querySelector("#clear-filters").addEventListener("click", resetFilters);
+clearRecentSearches.addEventListener("click", clearSavedRecentSearches);
 renderRecentSearches();
 renderOffers();
 
@@ -656,6 +658,15 @@ function saveRecentSearch(search) {
   } catch (error) {
     console.warn("Recent searches could not be saved in this browser.", error);
   }
+}
+
+function clearSavedRecentSearches() {
+  try {
+    localStorage.removeItem(recentSearchStorageKey);
+  } catch (error) {
+    console.warn("Recent searches could not be cleared from this browser.", error);
+  }
+  renderRecentSearches();
 }
 
 function formatShortDate(value) {
