@@ -408,7 +408,8 @@ h2 {
 
 .filter-field {
   display: grid;
-  min-width: 150px;
+  min-width: 0;
+  flex: 1 1 160px;
   gap: 6px;
 }
 
@@ -422,6 +423,9 @@ h2 {
 
 .filter-field select,
 .filter-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   min-height: 38px;
   padding: 0 10px;
   border: 1px solid #e3e8f0;
@@ -771,8 +775,8 @@ footer {
   }
 
   .filter-field {
-    min-width: calc(50% - 5px);
-    flex: 1;
+    min-width: 0;
+    flex: 1 1 calc(50% - 5px);
   }
 
   .recent-searches {
