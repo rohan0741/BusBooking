@@ -27,6 +27,16 @@ Availability and final fare must be confirmed on the operator's site. Booking
 links leave BusBooking; seat selection, seat holds, payment, and ticket
 confirmation are not handled here.
 
+## Offers and coupons
+
+The offers section is a manually curated snapshot from official AbhiBus and
+redBus offer pages. Entries include their source, verification date, and any
+published expiry; entries older than seven days or past their expiry are
+hidden until reviewed. Update `curatedOffers` in `src/main/resources/static/app.js`
+when rechecking the partner pages. These are booking-platform promotions, not
+guaranteed operator discounts, and final eligibility and savings are confirmed
+on the partner's checkout page.
+
 Yaanmitra's API documentation requires this attribution:
 
 > Data via Yaanmitra; fares from the named operators' public pages. Confirm before booking.

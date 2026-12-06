@@ -14,7 +14,33 @@ const fareFilter = document.querySelector("#fare-filter");
 const fareFilterWrap = document.querySelector("#fare-filter-wrap");
 const recentSearches = document.querySelector("#recent-searches");
 const recentSearchList = document.querySelector("#recent-search-list");
+const offersGrid = document.querySelector("#offers-grid");
 const recentSearchStorageKey = "busbooking.recentSearches";
+const offerReviewWindowDays = 7;
+const curatedOffers = [
+  {
+    provider: "AbhiBus",
+    category: "First booking",
+    discount: "Up to ₹500 off",
+    title: "First bus booking",
+    code: "ABHIFIRST",
+    details: "For first-time bookings. Check minimum fare and eligibility on AbhiBus.",
+    checkedAt: "2026-12-06",
+    validUntil: null,
+    url: "https://www.abhibus.com/bus-ticket-offers"
+  },
+  {
+    provider: "redBus",
+    category: "Bus tickets",
+    discount: "Save up to ₹500",
+    title: "Bus booking offer",
+    code: "",
+    details: "Check the offer page for the applicable coupon, routes and payment terms.",
+    checkedAt: "2026-12-06",
+    validUntil: "2026-12-31",
+    url: "https://www.redbus.in/offers"
+  }
+];
 let allOptions = [];
 const fromInput = form.elements.from;
 const toInput = form.elements.to;
@@ -44,6 +70,7 @@ departureFilter.addEventListener("change", renderFilteredOptions);
 fareFilter.addEventListener("input", renderFilteredOptions);
 document.querySelector("#clear-filters").addEventListener("click", resetFilters);
 renderRecentSearches();
+renderOffers();
 
 document.querySelector("#swap-button").addEventListener("click", () => {
   const origin = fromInput.value;
@@ -549,6 +576,72 @@ function renderRecentSearches() {
       form.requestSubmit();
     });
     recentSearchList.append(button);
+  });
+}
+
+function renderOffers() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentOffers = curatedOffers.filter((offer) => {
+    const checkedAt = new Date(`${offer.checkedAt}T00:00:00`);
+    const daysSinceCheck = (today - checkedAt) / 86400000;
+    if (Number.isNaN(checkedAt.getTime()) || daysSinceCheck < 0 || daysSinceCheck > offerReviewWindowDays) {
+      return false;
+    }
+    if (!offer.validUntil) {
+      return true;
+    }
+    const validUntil = new Date(`${offer.validUntil}T23:59:59`);
+    return !Number.isNaN(validUntil.getTime()) && today <= validUntil;
+  });
+
+  offersGrid.replaceChildren();
+  if (currentOffers.length === 0) {
+    const emptyState = element("div", "offers-empty");
+    emptyState.append(element("p", "", "No recently verified offers right now. Check the official pages for current deals:"));
+    const sourceLinks = element("div", "offers-source-links");
+    curatedOffers.forEach((offer) => {
+      const link = element("a", "", offer.provider);
+      link.href = offer.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      sourceLinks.append(link);
+    });
+    emptyState.append(sourceLinks);
+    offersGrid.append(emptyState);
+    return;
+  }
+
+  currentOffers.forEach((offer) => {
+    const card = element("article", "offer-card");
+    const heading = element("div", "offer-card-heading");
+    heading.append(element("span", "offer-provider", offer.provider));
+    heading.append(element("span", "offer-category", offer.category));
+    card.append(heading);
+    card.append(element("p", "offer-discount", offer.discount));
+    card.append(element("h3", "offer-title", offer.title));
+    card.append(element("p", "offer-details", offer.details));
+
+    if (offer.code) {
+      const codeLine = element("p", "offer-code-line");
+      codeLine.append(document.createTextNode("Code "));
+      codeLine.append(element("code", "offer-code", offer.code));
+      card.append(codeLine);
+    }
+
+    const validity = offer.validUntil
+      ? `Valid till ${formatShortDate(offer.validUntil)}`
+      : "Expiry not listed; check partner terms";
+    card.append(element("p", "offer-validity", validity));
+
+    const link = element("a", "offer-link", `Check on ${offer.provider} ↗`);
+    link.href = offer.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(link);
+
+    card.append(element("p", "offer-checked", `Verified ${formatShortDate(offer.checkedAt)}`));
+    offersGrid.append(card);
   });
 }
 
