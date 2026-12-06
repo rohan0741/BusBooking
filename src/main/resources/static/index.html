@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Bus journeys | BusBooking</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="BusBooking home">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span>Bus<span class="brand-light">Booking</span></span>
+    </a>
+    <span class="topbar-note">Find a journey, book with the operator</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR NEXT JOURNEY STARTS HERE</p>
+        <h1>Where would you like to go?</h1>
+        <p class="hero-text">Compare bus journeys and continue to the operator to confirm details and book.</p>
+      </div>
+
+      <form id="search-form" class="search-panel">
+        <div class="field place-field">
+          <label for="from-input">From</label>
+          <div class="autocomplete">
+            <input id="from-input" name="from" type="text" placeholder="City or town" maxlength="80"
+                   autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+                   aria-expanded="false" aria-controls="from-suggestions" required>
+            <div id="from-suggestions" class="place-suggestions" role="listbox" aria-label="Origin suggestions" hidden></div>
+          </div>
+        </div>
+        <button id="swap-button" class="swap-button" type="button" aria-label="Swap origin and destination">↕</button>
+        <div class="field place-field">
+          <label for="to-input">To</label>
+          <div class="autocomplete">
+            <input id="to-input" name="to" type="text" placeholder="Destination" maxlength="80"
+                   autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+                   aria-expanded="false" aria-controls="to-suggestions" required>
+            <div id="to-suggestions" class="place-suggestions" role="listbox" aria-label="Destination suggestions" hidden></div>
+          </div>
+        </div>
+        <label class="field date-field">
+          <span>Travel date</span>
+          <input name="date" type="date" required>
+        </label>
+        <label class="field passenger-field">
+          <span>Passengers</span>
+          <select name="passengers">
+            <option value="1">1 passenger</option>
+            <option value="2">2 passengers</option>
+            <option value="3">3 passengers</option>
+            <option value="4">4 passengers</option>
+            <option value="5">5 passengers</option>
+            <option value="6">6 passengers</option>
+            <option value="7">7 passengers</option>
+            <option value="8">8 passengers</option>
+            <option value="9">9 passengers</option>
+          </select>
+        </label>
+        <button id="search-button" class="search-button" type="submit">
+          <span>Search buses</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="results-section" aria-live="polite">
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">BUS OPTIONS</p>
+          <h2 id="results-title">Search for a journey</h2>
+        </div>
+        <span id="results-count" class="results-count"></span>
+      </div>
+      <div id="status" class="status" role="status">Enter your route and travel date to compare available listings.</div>
+      <div id="results" class="results-grid"></div>
+      <div id="attribution" class="attribution" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="required-attribution">Data via Yaanmitra; fares from the named operators' public pages. Confirm before booking.</p>
+    <p>Listings and fares are informational. Confirm current availability, final fare and booking terms with the operator.</p>
+  </footer>
+</body>
+</html>
